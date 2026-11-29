@@ -1,0 +1,36 @@
+#!/bin/sh
+
+DAEMON="/usr/bin/lorad"
+LEDS_DRIVER="/sys/bus/platform/drivers/leds-gpio"
+
+case "$1" in
+    start)
+        # Load the LoRa char driver
+        modprobe lorarc
+        
+        # Unbind the RPi's LED_PWR and LED_ACT so libgpiod can control
+        if [ -e "$LEDS_DRIVER/leds" ]; then
+            echo "leds" > "$LEDS_DRIVER/unbind"
+        fi
+        
+        # (S)tart the user-space daemon in the (b)ackground as an e(x)ecutable process
+        start-stop-daemon -S -b -x "$DAEMON"
+        ;;
+    stop)
+        # (K)ill the user-space daemon by its e(x)ecutable PID
+        start-stop-daemon -K -x "$DAEMON"
+        
+        # Unload the LoRa char driver
+        modprobe -r lorarc
+        
+        # Rebind the LED_PWR and LED_ACT
+        if [ ! -e "$LEDS_DRIVER/leds" ]; then
+            echo "leds" > "$LEDS_DRIVER/bind"
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+esac
+
+exit 0
