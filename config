@@ -4,6 +4,9 @@ BR_DIR="buildroot"
 DEFCONFIG="$(pwd)/conf/rpi3_lora_defconfig"
 
 case "${1:-menuconfig}" in
+    init)
+        git submodule update --init --recursive
+        ;;
     load)
         make -C "$BR_DIR" defconfig BR2_DEFCONFIG="$DEFCONFIG"
         ;;
@@ -13,8 +16,11 @@ case "${1:-menuconfig}" in
     menuconfig)
         make -C "$BR_DIR" menuconfig
         ;;
+    build)
+        make -C "$BR_DIR"
+        ;;
     *)
-        echo "Usage: ./config [menuconfig|load|save]"
+        echo "Usage: ./config [init|menuconfig|load|save|build]"
         exit 1
         ;;
 esac
