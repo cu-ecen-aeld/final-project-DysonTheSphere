@@ -1,11 +1,13 @@
 #!/bin/bash
-
-BR_DIR="buildroot"
-DEFCONFIG="$(pwd)/conf/rpi3_lora_defconfig"
+TOP_DIR="$(pwd)"
+BR_DIR="$TOP_DIR/buildroot"
+EXT_DIR="$TOP_DIR/base_external"
+DEFCONFIG="$TOP_DIR/conf/rpi3_lora_defconfig"
 
 case "${1:-menuconfig}" in
     init)
         git submodule update --init --recursive
+		make -C "$BR_DIR" BR2_EXTERNAL="$EXT_DIR" defconfig BR2_DEFCONFIG="$DECONFIG"
         ;;
     load)
         make -C "$BR_DIR" defconfig BR2_DEFCONFIG="$DEFCONFIG"
