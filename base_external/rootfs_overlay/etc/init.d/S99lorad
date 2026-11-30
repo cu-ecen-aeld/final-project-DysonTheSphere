@@ -8,6 +8,9 @@ case "$1" in
         # Load the LoRa char driver
         modprobe lorarc
         
+        # Exists?
+        [ -c /dev/lorarc ] || sleep 1
+        
         # Unbind the RPi's LED_PWR and LED_ACT so libgpiod can control
         if [ -e "$LEDS_DRIVER/leds" ]; then
             echo "leds" > "$LEDS_DRIVER/unbind"
@@ -22,6 +25,7 @@ case "$1" in
     stop)
         # (K)ill the user-space daemon by its e(x)ecutable PID
         start-stop-daemon -K -x "$DAEMON"
+        sleep 1
         
         # Unload the LoRa char driver
         modprobe -r lorarc
